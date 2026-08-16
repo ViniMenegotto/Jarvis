@@ -1,0 +1,37 @@
+# Segredos
+.env
+credentials.json
+token.json
+.spotify_cache
+config/segredos_local.py
+
+# Projeto de hardware (microfone/telinha externos) — fora do repositório
+esp32/
+arduino/
+tools/receber_mic_esp32.py
+tools/diagnostico_wake_rede.py
+*.wav
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+jarvis_env/
+
+# IDE / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Áudio temporário do TTS
+*.wav
+*.mp3
+
+# Modelos Vosk (grandes; baixados à parte) — ver README
+models/
+
+logs/

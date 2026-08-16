@@ -1,0 +1,46 @@
+# --- Núcleo obrigatório ---
+openai>=1.30.0            # SDK oficial da OpenAI (cérebro conversacional)
+python-dotenv>=1.0.0     # Carrega OPENAI_API_KEY do .env
+
+# --- Interface gráfica (HUD) ---
+PySide6>=6.6.0           # Qt + QWebEngineView + QWebChannel
+
+# --- Voz -> texto (opcional na 1ª execução, cai para modo texto se faltar) ---
+SpeechRecognition>=3.10.0
+# PyAudio é necessário para o microfone. No Python 3.11 o pip já traz o wheel:
+#   pip install pyaudio
+PyAudio>=0.2.14
+
+# --- Wake word offline "Jarvis" (escuta contínua sem internet) ---
+# openWakeWord é o motor PADRÃO: detector dedicado, grátis e sem cadastro.
+# Palavra "Ei Jarvis". Na 1ª vez baixa os modelos (~8MB) automaticamente.
+openwakeword>=0.6.0
+# ATENÇÃO às versões abaixo: o onnxruntime novo (1.27) não carrega neste
+# Windows/CPU (DLL load failed) e o 1.16.3 exige numpy 1.x. Não atualize sem
+# testar — foi o que fez o openWakeWord funcionar aqui.
+onnxruntime==1.16.3
+numpy<2
+
+pvporcupine>=4.0.0     # alternativa: "jarvis" sem o "ei", mas exige AccessKey
+pvrecorder>=1.2.0      # captura de microfone para o Porcupine
+vosk>=0.3.45           # reserva; pesado demais em CPU antiga (ver core/wakeword.py)
+
+# --- Integração Google (Gmail + Agenda) via OAuth ---
+google-api-python-client>=2.190.0
+google-auth-httplib2>=0.2.0
+google-auth-oauthlib>=1.2.0
+
+# --- Integração Spotify (API oficial) ---
+spotipy>=2.24.0
+
+# --- Integração WhatsApp (Evolution API roda em Docker; ver docker-compose.yml) ---
+requests>=2.31.0
+
+# --- Texto -> voz (cadeia com reservas automáticas; ver core/tts.py) ---
+elevenlabs>=2.0.0        # voz realista (precisa de ELEVENLABS_API_KEY; cota mensal)
+edge-tts>=7.0.0          # voz neural da Microsoft, grátis e sem chave — reserva do ElevenLabs
+pyttsx3>=2.90            # TTS offline; último recurso (SAPI5 no Windows)
+
+# --- Alternativas de melhor qualidade (comentadas de propósito) ---
+# openai-whisper         # STT local de alta precisão em PT (pesado)
+# A TTS da OpenAI (gpt-4o-mini-tts) já vem via SDK 'openai' — ver core/tts.py

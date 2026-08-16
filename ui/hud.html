@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JARVIS HUD</title>
+  <link rel="stylesheet" href="vendor/leaflet.css" />
+  <link rel="stylesheet" href="hud.css" />
+</head>
+<body class="idle">
+
+  <!-- ===================== PAINEL DE MAPA =====================
+       Fica escondido até o JARVIS receber "mostre o mapa de ...".
+       Quando abre, o núcleo holográfico encolhe para o canto. -->
+  <div class="mapa-painel" id="mapaPainel">
+    <div id="mapa"></div>
+    <!-- tinge as vias de ciano sem escurecer o fundo (ver .mapa-tinta) -->
+    <div class="mapa-tinta" aria-hidden="true"></div>
+    <!-- linha de varredura que passa ao abrir/trocar de lugar -->
+    <div class="mapa-scan" aria-hidden="true"></div>
+
+    <!-- moldura estilo HUD: cantos chanfrados + réguas -->
+    <div class="mapa-moldura" aria-hidden="true">
+      <span class="canto ct-tl"></span><span class="canto ct-tr"></span>
+      <span class="canto ct-bl"></span><span class="canto ct-br"></span>
+      <div class="regua-topo"></div>
+    </div>
+
+    <!-- etiqueta do lugar (canto superior esquerdo) -->
+    <div class="mapa-etiqueta">
+      <div class="ml-titulo" id="mapaTitulo">—</div>
+      <div class="ml-coords" id="mapaCoords">—</div>
+    </div>
+
+    <!-- barra de status inferior -->
+    <div class="mapa-status">
+      <span class="st-item"><i>‖</i> <b id="mapaSis">System_Online</b></span>
+      <span class="st-item">Zoom: <b id="mapaZoom">—</b></span>
+      <span class="st-item">Tiles: <b id="mapaTiles">CARTO_DarkMatter</b></span>
+      <span class="st-item"><i>‖</i></span>
+    </div>
+  </div>
+
+  <!-- ===================== FICHA / "ME MOSTRE" =====================
+       Painel de pesquisa: foto grande + resumo, estilo dossiê do JARVIS. -->
+  <div class="dossie-painel" id="dossiePainel">
+    <div class="dossie-moldura" aria-hidden="true">
+      <span class="canto ct-tl"></span><span class="canto ct-tr"></span>
+      <span class="canto ct-bl"></span><span class="canto ct-br"></span>
+    </div>
+    <div class="dossie-scan" aria-hidden="true"></div>
+
+    <div class="dossie-conteudo">
+      <div class="dossie-texto">
+        <div class="dossie-tag">DOSSIÊ · CONSULTA</div>
+        <h1 class="dossie-titulo" id="dossieTitulo">—</h1>
+        <p class="dossie-resumo" id="dossieResumo">—</p>
+        <div class="dossie-fonte" id="dossieFonte">FONTE: WIKIPÉDIA</div>
+      </div>
+      <div class="dossie-figura">
+        <div class="df-moldura"></div>
+        <img id="dossieImg" alt="" />
+        <div class="df-scanlines"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage">
+
+    <!-- Núcleo holográfico -->
+    <div class="core">
+      <svg viewBox="0 0 400 400" aria-hidden="true">
+        <defs>
+          <!-- gradiente ciano para os traços -->
+          <linearGradient id="cyanGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%"  stop-color="#6fd3ff" />
+            <stop offset="100%" stop-color="#0a6ecc" />
+          </linearGradient>
+
+          <!-- padrão hexagonal sutil -->
+          <pattern id="hex" width="26" height="30" patternUnits="userSpaceOnUse"
+                   patternTransform="scale(1)">
+            <path d="M13 0 L26 7.5 L26 22.5 L13 30 L0 22.5 L0 7.5 Z"
+                  fill="none" stroke="#3fa9e8" stroke-width="1" />
+          </pattern>
+
+          <clipPath id="innerClip">
+            <circle cx="200" cy="200" r="112" />
+          </clipPath>
+        </defs>
+
+        <!-- preenchimento hexagonal (fica parado, dentro do círculo) -->
+        <g clip-path="url(#innerClip)">
+          <rect x="60" y="60" width="280" height="280"
+                fill="url(#hex)" class="hex-fill" />
+        </g>
+
+        <!-- anel externo fino e contínuo -->
+        <circle class="glow-stroke" cx="200" cy="200" r="192"
+                fill="none" stroke="#1f6fb0" stroke-width="1" opacity="0.5" />
+
+        <!-- anel externo quebrado, girando devagar -->
+        <g class="ring spin-cw glow-stroke">
+          <circle cx="200" cy="200" r="178" fill="none"
+                  stroke="url(#cyanGrad)" stroke-width="3"
+                  stroke-dasharray="150 40 90 60 200 50"
+                  stroke-linecap="round" />
+        </g>
+
+        <!-- coroa de tracinhos (ticks), giro contrário -->
+        <g class="ring spin-ccw-slow glow-stroke">
+          <circle cx="200" cy="200" r="160" fill="none"
+                  stroke="#43b4ef" stroke-width="8"
+                  stroke-dasharray="2 12" opacity="0.65" />
+        </g>
+
+        <!-- anel médio com segmentos, giro rápido -->
+        <g class="ring spin-cw-fast glow-stroke">
+          <circle cx="200" cy="200" r="138" fill="none"
+                  stroke="url(#cyanGrad)" stroke-width="2.5"
+                  stroke-dasharray="120 260 90 90"
+                  stroke-linecap="round" />
+        </g>
+
+        <!-- anel interno brilhante e quebrado, giro contrário -->
+        <g class="ring spin-ccw glow-stroke">
+          <circle cx="200" cy="200" r="118" fill="none"
+                  stroke="#7fdcff" stroke-width="4"
+                  stroke-dasharray="230 120 150 240"
+                  stroke-linecap="round" />
+        </g>
+
+        <!-- anel interno fino -->
+        <circle class="glow-stroke" cx="200" cy="200" r="104"
+                fill="none" stroke="#2f9fe0" stroke-width="1" opacity="0.7" />
+      </svg>
+
+      <div class="brand">JARVIS</div>
+    </div>
+
+    <!-- Relógio + data -->
+    <div>
+      <div class="clock">
+        <span id="hh">--</span><span class="sep">:</span><span id="mm">--</span>
+      </div>
+      <div class="date" id="date">CARREGANDO…</div>
+    </div>
+
+    <div class="status" id="status"></div>
+  </div>
+
+  <!-- Ponte Python <-> HUD (QWebChannel). O Qt fornece este arquivo via qrc;
+       no navegador comum ele apenas não carrega (o HUD funciona mesmo assim). -->
+  <script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+  <script src="vendor/leaflet.js"></script>
+  <script src="hud.js"></script>
+</body>
+</html>
